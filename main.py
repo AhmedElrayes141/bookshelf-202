@@ -14,8 +14,9 @@ from sqlalchemy.orm import declarative_base, sessionmaker, Session
 
 from seed_books import INITIAL_BOOKS
 
-# كلمة مرور لوحة التحكم
+# كلمات مرور لوحة التحكم
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "bookshelf2026")
+STAFF_PASSWORD = os.getenv("STAFF_PASSWORD", "1234")
 
 # قراءة رابط قاعدة البيانات
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./bookshelf.db")
@@ -197,6 +198,17 @@ def verify_admin(x_admin_password: Optional[str] = Header(None)):
     return True
 
 
+def verify_staff_or_admin(
+    x_staff_password: Optional[str] = Header(None),
+    x_admin_password: Optional[str] = Header(None),
+):
+    if x_admin_password and secrets.compare_digest(x_admin_password, ADMIN_PASSWORD):
+        return True
+    if x_staff_password and secrets.compare_digest(x_staff_password, STAFF_PASSWORD):
+        return True
+    raise HTTPException(status_code=401, detail="كلمة المرور غير صحيحة")
+
+
 # --- مسارات عامة للعملاء ---
 @app.get("/api/settings")
 def get_store_settings(db: Session = Depends(get_db)):
@@ -261,7 +273,7 @@ def create_order(order: OrderCreate, db: Session = Depends(get_db)):
     return {"order_id": new_order.id, "message": "تم تسجيل طلبك بنجاح!"}
 
 
-# --- مسارات الإدارة المحمية ---
+# --- مسارات الإدارة والستاف المحمية ---
 @app.post("/api/admin/login")
 def admin_login(data: AdminLogin):
     if not secrets.compare_digest(data.password, ADMIN_PASSWORD):
@@ -269,7 +281,14 @@ def admin_login(data: AdminLogin):
     return {"message": "تم تسجيل الدخول بنجاح"}
 
 
-@app.put("/api/admin/settings", dependencies=[Depends(verify_admin)])
+@app.post("/api/staff/login")
+def staff_login(data: AdminLogin):
+    if secrets.compare_digest(data.password, STAFF_PASSWORD) or secrets.compare_digest(data.password, ADMIN_PASSWORD):
+        return {"message": "تم تسجيل الدخول بنجاح"}
+    raise HTTPException(status_code=401, detail="كلمة المرور غير صحيحة")
+
+
+@app.put("/api/admin/settings", dependencies=[Depends(verify_staff_or_admin)])
 def update_store_settings(payload: StoreSettingsUpdate, db: Session = Depends(get_db)):
     settings = db.query(StoreSettingsDB).first()
     if not settings:
@@ -281,7 +300,7 @@ def update_store_settings(payload: StoreSettingsUpdate, db: Session = Depends(ge
     return {"message": "تم حفظ إعدادات المتجر بنجاح"}
 
 
-@app.post("/api/upload-cover", dependencies=[Depends(verify_admin)])
+@app.post("/api/upload-cover", dependencies=[Depends(verify_staff_or_admin)])
 async def upload_cover(file: UploadFile = File(...)):
     content = await file.read()
     if len(content) > 2 * 1024 * 1024:
@@ -331,7 +350,8 @@ def delete_order(order_id: int, db: Session = Depends(get_db)):
     db.commit()
     return {"message": "تم حذف الطلب"}
 
-@app.post("/api/books", dependencies=[Depends(verify_admin)])
+
+@app.post("/api/books", dependencies=[Depends(verify_staff_or_admin)])
 def create_book(book: BookCreate, db: Session = Depends(get_db)):
     try:
         new_book = BookDB(**book.model_dump())
@@ -358,7 +378,7 @@ def create_book(book: BookCreate, db: Session = Depends(get_db)):
             raise HTTPException(status_code=500, detail=f"فشل حفظ الكتاب: {exc}")
 
 
-@app.patch("/api/books/{book_id}", dependencies=[Depends(verify_admin)])
+@app.patch("/api/books/{book_id}", dependencies=[Depends(verify_staff_or_admin)])
 def update_book(book_id: int, payload: BookUpdate, db: Session = Depends(get_db)):
     book = db.query(BookDB).filter(BookDB.id == book_id).first()
     if not book:
@@ -369,7 +389,7 @@ def update_book(book_id: int, payload: BookUpdate, db: Session = Depends(get_db)
     return {"message": "تم تحديث بيانات الكتاب"}
 
 
-@app.delete("/api/books/{book_id}", dependencies=[Depends(verify_admin)])
+@app.delete("/api/books/{book_id}", dependencies=[Depends(verify_staff_or_admin)])
 def delete_book(book_id: int, db: Session = Depends(get_db)):
     book = db.query(BookDB).filter(BookDB.id == book_id).first()
     if not book:
