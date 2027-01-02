@@ -242,6 +242,11 @@
             padding: 6px 12px;
             font-size: 0.82rem;
             border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .btn-danger {
+            background: var(--danger);
         }
 
         .btn-success {
@@ -372,7 +377,7 @@
                         <th>القسم</th>
                         <th>السعر (ج.م)</th>
                         <th>التوافر</th>
-                        <th>حفظ</th>
+                        <th>إجراءات</th>
                     </tr>
                     </thead>
                     <tbody id="booksBody"></tbody>
@@ -479,8 +484,11 @@
                         <option value="false" ${!avail ? "selected" : ""}>غير متوفر</option>
                     </select>
                 </td>
-                <td>
+                <td style="display:flex; gap:6px; flex-wrap:wrap;">
                     <button class="btn-sm btn-success" onclick="saveBookChanges(${b.id})">حفظ</button>
+                    <button class="btn-sm ${avail ? 'btn-danger' : 'btn-success'}" onclick="toggleAvailability(${b.id}, ${avail})">
+                        ${avail ? '🚫 حجب' : '✅ إتاحة'}
+                    </button>
                 </td>
             </tr>
         `;
@@ -582,6 +590,21 @@
         if (res.ok) {
             alert("تم تحديث السعر والتوافر بنجاح!");
             loadBooks();
+        }
+    }
+
+    async function toggleAvailability(bookId, currentAvail) {
+        const nextAvail = !currentAvail;
+        const res = await fetch(`/api/books/${bookId}`, {
+            method: "PATCH",
+            headers: getAuthHeaders(),
+            body: JSON.stringify({is_available: nextAvail})
+        });
+        if (res.status === 401) return logout();
+        if (res.ok) {
+            loadBooks();
+        } else {
+            alert("تعذر تحديث حالة الكتاب.");
         }
     }
 

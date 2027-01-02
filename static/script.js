@@ -110,12 +110,17 @@ function renderBooks() {
     booksGrid.innerHTML = books.map(book => {
         const isAvailable = book.is_available !== false;
         return `
-        <div class="book-card" style="${!isAvailable ? 'opacity:0.82;' : ''}">
-            <div class="book-cover">
-                <span class="badge" style="${!isAvailable ? 'background:#c0392b; color:#fff;' : ''}">
-                    ${isAvailable ? book.category : 'غير متوفر'}
+        <div class="book-card" style="${!isAvailable ? 'opacity:0.75; position:relative;' : ''}">
+            <div class="book-cover" style="position:relative;">
+                <span class="badge" style="${!isAvailable ? 'background:#c0392b; color:#fff; z-index:2;' : ''}">
+                    ${isAvailable ? book.category : 'محجوب / غير متوفر'}
                 </span>
-                <img src="${book.cover}" alt="${book.title}" style="${!isAvailable ? 'filter:grayscale(45%);' : ''}">
+                <img src="${book.cover}" alt="${book.title}" style="${!isAvailable ? 'filter:grayscale(70%) blur(1px);' : ''}">
+                ${!isAvailable ? `
+                    <div style="position:absolute; inset:0; background:rgba(20,40,42,0.58); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:0.95rem; pointer-events:none;">
+                        🚫 غير متوفر حالياً
+                    </div>
+                ` : ''}
             </div>
             <div class="book-info">
                 <h3 class="book-title">${book.title}</h3>
@@ -132,7 +137,8 @@ function renderBooks() {
                 </div>
             </div>
         </div>
-    `}).join("");
+    `;
+    }).join("");
 }
 
 document.querySelectorAll(".cat-btn").forEach(btn => {
@@ -156,13 +162,13 @@ function showDetails(id) {
 
     document.getElementById("detailsContent").innerHTML = `
         <div style="display:flex; gap:20px; flex-wrap:wrap; align-items:flex-start;">
-            <img src="${book.cover}" style="width:150px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+            <img src="${book.cover}" style="width:150px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.2); ${!isAvailable ? 'filter:grayscale(70%);' : ''}">
             <div style="flex:1; min-width:220px;">
                 <span style="background:var(--primary); color:var(--logo-gold); padding:3px 10px; border-radius:12px; font-size:0.8rem;">${book.category}</span>
                 <h2 style="margin:10px 0 5px; color:var(--primary-dark);">${book.title}</h2>
                 <p style="color:var(--muted); margin-bottom:6px;">المؤلف: <strong>${book.author}</strong></p>
                 <p style="font-size:0.85rem; margin-bottom:10px; color:${isAvailable ? '#27ae60' : '#c0392b'}; font-weight:700;">
-                    ${isAvailable ? '✅ متوفر حالياً' : '❌ غير متوفر حالياً'}
+                    ${isAvailable ? '✅ متوفر حالياً' : '🚫 محجوب / غير متوفر حالياً'}
                 </p>
                 <p class="modal-desc" style="margin-bottom:16px;">${book.desc || 'لا يوجد وصف متاح حالياً.'}</p>
                 <div style="display:flex; justify-content:space-between; align-items:center;">

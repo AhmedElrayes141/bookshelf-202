@@ -282,6 +282,7 @@
             padding: 5px 10px;
             font-size: 0.8rem;
             border-radius: 6px;
+            white-space: nowrap;
         }
 
         .btn-danger {
@@ -605,7 +606,7 @@
                 <td>${o.customer_address || "-"}</td>
                 <td>
                     <ul class="items-list">
-                        ${o.items.map(i => `<li>• ${i.title} (${i.qty} × ${i.price} ج.م)</li>`).join("")}
+                        ${o.items.map(i => `<li>• ${i.title} (${i.qty} ×${i.price} ج.م)</li>`).join("")}
                     </ul>
                 </td>
                 <td>
@@ -715,8 +716,11 @@
                         <option value="false" ${!avail ? "selected" : ""}>غير متوفر</option>
                     </select>
                 </td>
-                <td style="display:flex; gap:6px;">
+                <td style="display:flex; gap:6px; flex-wrap:wrap;">
                     <button class="btn-sm btn-success" onclick="saveBookChanges(${b.id})">حفظ</button>
+                    <button class="btn-sm ${avail ? 'btn-danger' : 'btn-success'}" onclick="toggleAvailability(${b.id}, ${avail})">
+                        ${avail ? '🚫 حجب' : '✅ إتاحة'}
+                    </button>
                     <button class="btn-sm btn-danger" onclick="deleteBook(${b.id}, '${b.title}')">حذف</button>
                 </td>
             </tr>
@@ -819,9 +823,25 @@
             headers: getAuthHeaders(),
             body: JSON.stringify({price: newPrice, is_available: isAvailable})
         });
+        if (res.status === 401) return logout();
         if (res.ok) {
             alert("تم تحديث بيانات الكتاب بنجاح!");
             loadAdminBooks();
+        }
+    }
+
+    async function toggleAvailability(bookId, currentAvail) {
+        const nextAvail = !currentAvail;
+        const res = await fetch(`/api/books/${bookId}`, {
+            method: "PATCH",
+            headers: getAuthHeaders(),
+            body: JSON.stringify({is_available: nextAvail})
+        });
+        if (res.status === 401) return logout();
+        if (res.ok) {
+            loadAdminBooks();
+        } else {
+            alert("تعذر تحديث حالة الكتاب.");
         }
     }
 
