@@ -194,7 +194,13 @@ def get_db():
 
 def verify_admin(x_admin_password: Optional[str] = Header(None)):
     if not x_admin_password or not secrets.compare_digest(x_admin_password, ADMIN_PASSWORD):
-        raise HTTPException(status_code=401, detail="كلمة المرور غير صحيحة")
+        raise HTTPException(status_code=401, detail="كلمة مرور المدير غير صحيحة")
+    return True
+
+
+def verify_staff(x_staff_password: Optional[str] = Header(None)):
+    if not x_staff_password or not secrets.compare_digest(x_staff_password, STAFF_PASSWORD):
+        raise HTTPException(status_code=401, detail="كلمة مرور الموظف غير صحيحة")
     return True
 
 
@@ -277,15 +283,15 @@ def create_order(order: OrderCreate, db: Session = Depends(get_db)):
 @app.post("/api/admin/login")
 def admin_login(data: AdminLogin):
     if not secrets.compare_digest(data.password, ADMIN_PASSWORD):
-        raise HTTPException(status_code=401, detail="كلمة المرور غير صحيحة")
+        raise HTTPException(status_code=401, detail="كلمة مرور المدير غير صحيحة")
     return {"message": "تم تسجيل الدخول بنجاح"}
 
 
 @app.post("/api/staff/login")
 def staff_login(data: AdminLogin):
-    if secrets.compare_digest(data.password, STAFF_PASSWORD) or secrets.compare_digest(data.password, ADMIN_PASSWORD):
-        return {"message": "تم تسجيل الدخول بنجاح"}
-    raise HTTPException(status_code=401, detail="كلمة المرور غير صحيحة")
+    if not secrets.compare_digest(data.password, STAFF_PASSWORD):
+        raise HTTPException(status_code=401, detail="كلمة مرور الموظف غير صحيحة")
+    return {"message": "تم تسجيل دخول الموظف بنجاح"}
 
 
 @app.put("/api/admin/settings", dependencies=[Depends(verify_staff_or_admin)])

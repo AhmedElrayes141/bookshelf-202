@@ -184,6 +184,16 @@ header {
     color: var(--muted);
 }
 
+.book-desc {
+    font-size: 0.86rem;
+    line-height: 1.65;
+    color: #4b5556;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
 .book-footer {
     display: flex;
     justify-content: space-between;
@@ -236,13 +246,21 @@ header {
 
 .modal {
     background: var(--white);
-    width: 90%;
-    max-width: 500px;
+    width: 92%;
+    max-width: 580px;
     padding: 25px;
     border-radius: 15px;
     position: relative;
-    max-height: 80vh;
+    max-height: 85vh;
     overflow-y: auto;
+}
+
+.modal-desc {
+    font-size: 0.98rem;
+    line-height: 1.85;
+    color: var(--text-color);
+    white-space: pre-line;
+    margin-top: 10px;
 }
 
 .close-btn {

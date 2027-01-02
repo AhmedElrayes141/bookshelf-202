@@ -242,6 +242,12 @@
             align-items: center;
         }
 
+        .desc-textarea {
+            grid-column: 1 / -1;
+            min-height: 110px;
+            resize: vertical;
+        }
+
         input, select, textarea {
             padding: 10px 12px;
             border: 1px solid #d4cbbd;
@@ -442,8 +448,8 @@
                         <option value="false">غير متوفر</option>
                     </select>
                     <input type="file" id="bookCoverFile" accept="image/*" title="اختر صورة غلاف الكتاب">
-                    <input type="text" id="bookDesc" placeholder="وصف مختصر للكتاب">
-                    <button type="submit">حفظ الكتاب +</button>
+                    <textarea id="bookDesc" class="desc-textarea" rows="4" placeholder="وصف مختصر للكتاب..."></textarea>
+                    <button type="submit" style="grid-column: 1 / -1; justify-self: start; padding: 11px 26px;">حفظ الكتاب +</button>
                 </form>
             </div>
 

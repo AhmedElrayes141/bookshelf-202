@@ -155,16 +155,16 @@ function showDetails(id) {
     const isAvailable = book.is_available !== false;
 
     document.getElementById("detailsContent").innerHTML = `
-        <div style="display:flex; gap:20px; flex-wrap:wrap; align-items:center;">
-            <img src="${book.cover}" style="width:140px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
-            <div style="flex:1; min-width:200px;">
+        <div style="display:flex; gap:20px; flex-wrap:wrap; align-items:flex-start;">
+            <img src="${book.cover}" style="width:150px; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
+            <div style="flex:1; min-width:220px;">
                 <span style="background:var(--primary); color:var(--logo-gold); padding:3px 10px; border-radius:12px; font-size:0.8rem;">${book.category}</span>
                 <h2 style="margin:10px 0 5px; color:var(--primary-dark);">${book.title}</h2>
                 <p style="color:var(--muted); margin-bottom:6px;">المؤلف: <strong>${book.author}</strong></p>
                 <p style="font-size:0.85rem; margin-bottom:10px; color:${isAvailable ? '#27ae60' : '#c0392b'}; font-weight:700;">
                     ${isAvailable ? '✅ متوفر حالياً' : '❌ غير متوفر حالياً'}
                 </p>
-                <p style="margin-bottom:15px;">${book.desc || ''}</p>
+                <p class="modal-desc" style="margin-bottom:16px;">${book.desc || 'لا يوجد وصف متاح حالياً.'}</p>
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                     <span class="price" style="font-size:1.4rem;">${book.price} ج.م</span>
                     ${isAvailable
